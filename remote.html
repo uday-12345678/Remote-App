@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Samsung Smart TV Remote</title>
+    <style>
+        body { 
+            background: #111; 
+            color: white; 
+            text-align: center; 
+            font-family: sans-serif; 
+        }
+        button {
+            width: 120px;
+            height: 50px;
+            margin: 10px;
+            font-size: 16px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button:hover { background: #555; }
+    </style>
+</head>
+<body>
+
+<h1>Samsung TV Remote</h1>
+
+<input type="text" id="tvip" placeholder="Enter TV IP" style="padding:10px; width:300px;">
+<br><br>
+
+<button onclick="connectTV()">Connect</button>
+
+<h3 id="status"></h3>
+
+<div style="margin-top:30px;">
+    <button onclick="sendKey('KEY_VOLUP')">VOL +</button>
+    <button onclick="sendKey('KEY_VOLDOWN')">VOL -</button>
+    <button onclick="sendKey('KEY_MUTE')">MUTE</button>
+    <br><br>
+    <button onclick="sendKey('KEY_CHUP')">CH +</button>
+    <button onclick="sendKey('KEY_CHDOWN')">CH -</button>
+    <br><br>
+    <button onclick="sendKey('KEY_LEFT')">LEFT</button>
+    <button onclick="sendKey('KEY_ENTER')">OK</button>
+    <button onclick="sendKey('KEY_RIGHT')">RIGHT</button>
+    <br><br>
+    <button onclick="sendKey('KEY_UP')">UP</button>
+    <button onclick="sendKey('KEY_DOWN')">DOWN</button>
+    <br><br>
+    <button onclick="sendKey('KEY_HOME')">HOME</button>
+    <button onclick="sendKey('KEY_MENU')">MENU</button>
+    <button onclick="sendKey('KEY_BACK')">BACK</button>
+    <br><br>
+    <button onclick="sendKey('KEY_POWER')">POWER</button>
+</div>
+
+<script>
+let ws = null;
+
+function connectTV() {
+    const ip = document.getElementById("tvip").value;
+    if (!ip) return alert("Enter TV IP!");
+
+    const url = `ws://${ip}:8001/api/v2/channels/samsung.remote.control?name=` + 
+                 btoa("UdayRemote");
+
+    ws = new WebSocket(url);
+
+    ws.onopen = () => {
+        document.getElementById("status").innerText = "Connected!";
+    };
+
+    ws.onerror = () => {
+        document.getElementById("status").innerText = "Connection Failed!";
+    };
+}
+
+function sendKey(key) {
+    if (!ws || ws.readyState !== 1) {
+        alert("TV is not connected!");
+        return;
+    }
+
+    const msg = {
+        "method": "ms.remote.control",
+        "params": {
+            "Cmd": "Click",
+            "DataOfCmd": key,
+            "Option": "false",
+            "TypeOfRemote": "SendRemoteKey"
+        }
+    };
+
+    ws.send(JSON.stringify(msg));
+}
+</script>
+
+</body>
+</html>
